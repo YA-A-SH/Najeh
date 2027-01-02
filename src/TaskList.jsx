@@ -28,7 +28,7 @@ export default function TaskList({ day }) {
         <MenuItem value="All">{t('all')}</MenuItem>
         {CATEGORIES.map((c) => <MenuItem key={c} value={c}>{t(catKey(c))}</MenuItem>)}
       </TextField>
-      <Button variant="contained" startIcon={<Plus size={18}/>} onClick={() => setForm({ title:'', category:CATEGORIES[3], repeat:'once', from:day, time:'', notes:'', important:false })}
+      <Button variant="contained" startIcon={<Plus size={18}/>} onClick={() => setForm({ title:'', category:CATEGORIES[3], repeat:'once', from:day, dueDate:day, time:'', notes:'', important:false })}
         sx={{ alignSelf: { xs: 'stretch', sm: 'auto' }, boxShadow: 'none' }}>{t('addTask')}</Button>
     </Stack>
     {!list.length && <Box sx={{ py: 4, textAlign: 'center', border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 4 }}>
@@ -41,7 +41,7 @@ export default function TaskList({ day }) {
           <Checkbox checked={done} disabled={day > today} onChange={(e) => logItem(day, 'done', task.id, e.target.checked)} slotProps={{ input: { 'aria-label': `${task.title}` } }} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontWeight: 650, textDecoration: done ? 'line-through' : 'none', opacity: done ? .6 : 1, overflowWrap: 'anywhere' }}>{task.title}</Typography>
-            <Typography variant="caption" color="text.secondary">{[t(catKey(task.category)), task.time, task.repeat === 'daily' ? t('daily') : '', task.demo ? t('demo') : ''].filter(Boolean).join(' · ')}</Typography>
+            <Typography variant="caption" color="text.secondary">{[t(catKey(task.category)), task.time, task.repeat === 'daily' ? t('daily') : '', task.dueDate ? `${t('taskDeadline')}: ${task.dueDate}` : '', task.demo ? t('demo') : ''].filter(Boolean).join(' · ')}</Typography>
             {task.notes && <Typography variant="body2" color="text.secondary" sx={{ mt: .4 }}>{task.notes}</Typography>}
           </Box>
           {task.important && <Chip size="small" color="primary" label={t('important')} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}/>}
@@ -64,6 +64,7 @@ export default function TaskList({ day }) {
           <TextField autoFocus required fullWidth label={t('taskTitle')} value={form.title} onChange={set('title')} />
           <TextField select fullWidth label={t('category')} value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <MenuItem key={c} value={c}>{t(catKey(c))}</MenuItem>)}</TextField>
           <TextField select fullWidth label={t('repeat')} value={form.repeat} onChange={set('repeat')} disabled={!!form.id}><MenuItem value="once">{t('once')}</MenuItem><MenuItem value="daily">{t('daily')}</MenuItem></TextField>
+          <TextField fullWidth type="date" label={t('taskDeadline')} value={form.dueDate || form.from || day} onChange={set('dueDate')} slotProps={{ inputLabel: { shrink: true } }} />
           <TextField fullWidth type="time" label={t('time')} value={form.time || ''} onChange={set('time')} slotProps={{ inputLabel: { shrink: true } }} />
           <TextField fullWidth multiline minRows={2} label={t('details')} value={form.notes || ''} onChange={set('notes')} />
           <FormControlLabel label={t('important')} control={<Switch checked={!!form.important} onChange={(e) => setForm({ ...form, important: e.target.checked })}/>} />
